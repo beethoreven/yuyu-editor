@@ -1,0 +1,3 @@
+[submodule "yuyu-editor-app"]
+	path = yuyu-editor-app
+	url = https://github.com/beethoreven/yuyu-editor-app.git
