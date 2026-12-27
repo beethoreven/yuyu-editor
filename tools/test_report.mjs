@@ -1,8 +1,8 @@
 // 把測試計畫的每一條規格和 Playwright 的結果對在一起，寫成 test_report.md。
 // 用法：先在 yuyu-editor-playwright 跑 npm test，再執行 node tools/test_report.mjs
-import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { versionOf } from '../yuyu-editor-playwright/build.ts';
 
 const root = join(import.meta.dirname, '..');
 const plan = readFileSync(join(root, 'test_plan.md'), 'utf8');
@@ -32,15 +32,19 @@ const stateOf = ({ id, how }) => {
 const MARK = { 通過: '✅ 通過', 失敗: '❌ 失敗', 跳過: '⚠️ 跳過', 還沒寫: '⬜ 還沒寫', 只有舊測試: '🔹 只有舊測試', 要人看: '👀 要人看', 要實機測: '📱 要實機測' };
 const rows = rules.map((r) => ({ ...r, state: stateOf(r) }));
 const count = (x) => rows.filter((r) => r.state === x).length;
-const commit = (dir) => { const git = (...a) => execFileSync('git', ['-C', join(root, dir), ...a], { encoding: 'utf8' }).trim(); try { return git('rev-parse', '--short', 'HEAD') + (git('status', '--porcelain') ? '（有還沒提交的修改）' : ''); } catch { return '還沒提交'; } };
+// 報告寫的是測試當時的那一版，不是現在的。測完又改過的話，結果就不算數。
+const tested = JSON.parse(readFileSync(join(root, 'yuyu-editor-playwright/tested.json'), 'utf8'));
+const now = { app: versionOf(join(root, 'yuyu-editor-app')), tests: versionOf(join(root, 'yuyu-editor-playwright')) };
+const stale = ['app', 'tests'].filter((k) => JSON.stringify(tested[k]) !== JSON.stringify(now[k])).map((k) => ({ app: 'App', tests: '測試' })[k]);
+const show = ({ commit, changes }) => commit + (changes ? `（加上還沒提交的修改 ${changes}）` : '');
 const version = JSON.parse(readFileSync(join(root, 'yuyu-editor-app/package.json'), 'utf8')).version;
 const failed = rows.filter((r) => r.state === '失敗' || r.state === '跳過');
 
 writeFileSync(join(root, 'test_report.md'), `# 羽瑜影音 ${version} 規格對照表
 
 - 執行時間：${new Date(stats.startTime).toLocaleString('zh-TW', { timeZone: 'Asia/Taipei', hour12: false })}，花了 ${Math.round(stats.duration / 1000)} 秒
-- App：${commit('yuyu-editor-app')}　測試：${commit('yuyu-editor-playwright')}
-- 每個案例的操作紀錄和畫面：在 \`yuyu-editor-playwright\` 執行 \`npm run report\`
+- App：${show(tested.app)}　測試：${show(tested.tests)}
+${stale.length ? `- ⚠️ **測完之後${stale.join('和')}又改過，這份結果不算數，要重跑。**\n` : ''}- 每個案例的操作紀錄和畫面：在 \`yuyu-editor-playwright\` 執行 \`npm run report\`
 
 | 狀態 | 條數 |
 |---|---|
@@ -57,4 +61,5 @@ ${rows.map((r) => `| ${r.id} | ${r.text} | ${MARK[r.state]} | ${(runs.get(r.id) 
 `);
 console.log(Object.keys(MARK).filter(count).map((k) => `${k} ${count(k)}`).join('　'), `　全部 ${rows.length}`);
 if (lost.length) console.log('沒有對應到計畫的測試：', lost.join('、'));
-process.exitCode = failed.length || lost.length ? 1 : 0;
+if (stale.length) console.log(`測完之後${stale.join('和')}又改過，要重跑`);
+process.exitCode = failed.length || lost.length || stale.length ? 1 : 0;

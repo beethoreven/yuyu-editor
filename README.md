@@ -28,7 +28,7 @@ node tools/test_report.mjs
 node tools/break_check.mjs
 ```
 
-要重新產生圖示，用 Python 3 執行：
+要重新產生圖示，用 Python 3 做出 SVG，再用任何能轉 SVG 的工具存成 PNG。`full` 是滿版方形，`mac` 是 `yuyu-editor-app/build/icon.png`（1024×1024）用的，`android` 是手機圖示前景用的：
 ```bash
 python3 design/icon.py full > design/icon.svg
 ```
