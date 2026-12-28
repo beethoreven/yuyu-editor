@@ -242,14 +242,14 @@ yuyu-editor（中文名稱：羽瑜影音）是一個在本機執行的影片編
 - 操作習慣沿用常見的手機剪輯 App（底部功能列，選取片段後出現該片段的工具）。
 - 設計參考：Darkroom（層級淺、面板少）、LumaFusion（為觸控設計、片段自動吸附）。
 - **新的畫面先出畫面稿**，確認後才做。
-- 顏色、字級、間距、圓角、元件照 `design/design_system.md`，所有畫面都照它做。
+- 顏色、字級、間距、圓角、元件照 [`design/design_system.md`](../design/design_system.md)，所有畫面都照它做。
 - 沒有指定的功能，功能先做，視覺可以晚一點補齊。
 
 ## 10. repo 結構
 
 - meta repo：`yuyu-editor`，放這份規格、設計文件、跨子系統的腳本，以及子 repo 的 submodule。
 - 子 repo：`yuyu-editor-app`，放共用的引擎、介面，以及 Electron 和 Capacitor 兩個外殼。三個平台的安裝檔都從這一個 repo 建置。
-- 子 repo：`yuyu-editor-playwright`，用 Playwright 操作 App 的測試。每一條規格用什麼確認，寫在 `test_plan.md`。
+- 子 repo：`yuyu-editor-playwright`，用 Playwright 操作 App 的測試。每一條規格用什麼確認，寫在它的 `test_plan.md`。
 - 沒有後端，所以沒有 `-backend`，也不掛 router-backend。
 
 ## 11. 完成條件
